@@ -1,0 +1,1 @@
+Document how to start child processes from tests running in xdist workers.
