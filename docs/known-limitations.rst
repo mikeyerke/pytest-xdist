@@ -79,3 +79,35 @@ Workaround
 ~~~~~~~~~~
 
 In tests that assert on such output, impose the expected width by monkeypatching ``shutil.get_terminal_size`` or by setting the ``COLUMNS`` environment variable for the subprocess that produces the output.
+
+Starting child processes within tests
+-------------------------------------
+
+Worker processes use threads to communicate with the controller. Forking from a
+worker can leave locks held by threads that do not survive in the child
+process. On Python 3.12 and later, this can also trigger a
+``DeprecationWarning`` from ``os.fork()``.
+
+For tests that start a child process with ``multiprocessing``, use the
+``spawn`` context. It starts a fresh interpreter and requires an importable
+target and picklable arguments. A function defined at module scope works in
+this example.
+
+.. code-block:: python
+
+    import multiprocessing
+
+
+    def child_work():
+        pass
+
+
+    def test_child_process():
+        ctx = multiprocessing.get_context("spawn")
+        process = ctx.Process(target=child_work)
+        process.start()
+        process.join()
+        assert process.exitcode == 0
+
+See the `multiprocessing start methods <https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods>`_
+for details.
