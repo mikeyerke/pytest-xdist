@@ -232,5 +232,20 @@ Example:
             )
 
 
-When running the tests with ``-n3``, for example, three files will be created in the current directory:
-``tests_gw0.log``, ``tests_gw1.log`` and ``tests_gw2.log``.
+To try it, save this test alongside ``conftest.py``:
+
+.. code-block:: python
+
+    # content of test_example.py
+    def test_example():
+        assert True
+
+
+Run pytest with three workers and list the resulting log files:
+
+.. code-block:: console
+
+    $ pytest -n3 -q > pytest-output.txt && ls -1 tests_gw*.log
+    tests_gw0.log
+    tests_gw1.log
+    tests_gw2.log
